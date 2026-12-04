@@ -1,0 +1,12 @@
+# Top-level dependencies. requirements.txt holds the exact pinned versions (pip freeze).
+langgraph
+fastapi
+uvicorn
+pydantic
+pyyaml
+beautifulsoup4
+lxml
+numpy
+sentence-transformers
+httpx
+pytest

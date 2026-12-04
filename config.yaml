@@ -1,0 +1,60 @@
+# All tunables live here. Paths are relative to this file's directory.
+
+corpus:
+  dir: corpus
+  documents:
+    - {id: datetime,  file: datetime.html,  version: "3.12.16", url: "https://docs.python.org/3.12/library/datetime.html"}
+    - {id: pathlib,   file: pathlib.html,   version: "3.12.16", url: "https://docs.python.org/3.12/library/pathlib.html"}
+    - {id: os.path,   file: os.path.html,   version: "3.12.16", url: "https://docs.python.org/3.12/library/os.path.html"}
+    - {id: itertools, file: itertools.html, version: "3.12.16", url: "https://docs.python.org/3.12/library/itertools.html"}
+
+index:
+  dir: vectorstore            # SQLite (chunks + metadata) + a NumPy matrix (embeddings)
+
+chunking:
+  max_chars: 1200             # prose window and soft cap for one API entry
+  overlap_chars: 150          # overlap between consecutive prose windows
+  whole_table_max_chars: 2500 # small tables are also stored whole, next to their row chunks
+
+embeddings:
+  provider: sentence_transformers   # sentence_transformers | ollama | hashing (tests only)
+  model: BAAI/bge-small-en-v1.5
+  cache_dir: models
+  query_instruction: "Represent this sentence for searching relevant passages: "
+  batch_size: 32
+
+llm:
+  provider: ollama
+  model: qwen2.5:3b
+  base_url: http://127.0.0.1:11434
+  temperature: 0.0
+  num_ctx: 4096
+  request_timeout_s: 120
+  max_tokens:
+    grade: 200
+    rewrite: 48
+    generate: 300
+    verify: 200
+
+retrieval:
+  mode: hybrid        # dense | bm25 | hybrid (reciprocal rank fusion)
+  candidates: 30      # per-retriever candidate pool before fusion
+  top_k: 6            # passages sent to the sufficiency grader
+  top_k_retry: 10     # widened k on a corrective retry
+  rrf_k: 60
+
+workflow:
+  max_retries: 1              # corrective retrieval loops after an "insufficient" grade
+  max_generation_attempts: 2  # first generation + regenerations after failed verification
+  on_verify_fail: refuse      # refuse | disclose
+  recursion_limit: 25         # hard backstop on graph steps
+
+api:
+  request_timeout_s: 90
+  min_question_chars: 3
+  max_question_chars: 1000
+  max_concurrent: 1           # one LLM-bound request at a time on a shared 4-core box
+  warmup: true                # load the LLM into memory in the background at startup
+
+runtime:
+  offline: true               # sets HF_HUB_OFFLINE / TRANSFORMERS_OFFLINE

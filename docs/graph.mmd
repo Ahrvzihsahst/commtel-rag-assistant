@@ -1,0 +1,29 @@
+%% Regenerate from the compiled graph with: python scripts/render_graph.py
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	retrieve(retrieve)
+	grade(grade)
+	rewrite(rewrite)
+	generate(generate)
+	verify(verify)
+	refuse(refuse)
+	finalize(finalize)
+	finalize_unverified(finalize_unverified)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> retrieve;
+	retrieve --> grade;
+	grade -. &nbsp;sufficient&nbsp; .-> generate;
+	grade -. &nbsp;insufficient, retries left&nbsp; .-> rewrite;
+	grade -. &nbsp;insufficient, retries used&nbsp; .-> refuse;
+	rewrite --> retrieve;
+	generate -. &nbsp;has answer&nbsp; .-> verify;
+	generate -. &nbsp;NOT_COVERED&nbsp; .-> refuse;
+	verify -. &nbsp;supported&nbsp; .-> finalize;
+	verify -. &nbsp;unsupported, attempts left&nbsp; .-> generate;
+	verify -. &nbsp;unsupported, attempts used&nbsp; .-> finalize_unverified;
+	refuse --> __end__;
+	finalize --> __end__;
+	finalize_unverified --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
