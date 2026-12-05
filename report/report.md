@@ -112,7 +112,7 @@ lookups work: each format code and each pathlib/os mapping is a retrievable unit
 verifier fixes) answered 11/16; the fixes ignore non-claim fragments (`...`, bare tags) and
 accept claims copied verbatim from a cited passage.
 
-**Groundedness.** [[GROUNDEDNESS]]
+**Groundedness.** I checked every claim of the 15 non-refused answers by hand against its cited passage: 15/15 supported, none contradicted. Two answers are incomplete rather than wrong (md02 omits the pathlib half; vd01 states the deprecation without an explicit "No").
 
 **Three traced failures**
 
