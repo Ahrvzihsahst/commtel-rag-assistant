@@ -24,6 +24,7 @@ from .llm import LLMClient, LLMUnavailable, parse_json
 from .retrieval import Retriever
 from .state import RAGState
 from .store import VectorStore
+from .textmatch import missing_terms, quote_in_text, words
 
 _LABEL_GROUP = re.compile(r"\[\s*(P\d+(?:\s*[,;]\s*P\d+)*)\s*\]")
 
@@ -56,28 +57,46 @@ class Workflow:
         return {"retrieved": self.retriever.search(queries, k=state["top_k"])}
 
     def grade(self, state: RAGState) -> dict:
+        """Sufficiency = (1) every API name the question asks about appears in a retrieved
+        passage (deterministic, no LLM) and (2) the LLM copies at least one sentence that answers
+        the question and that sentence is found in the passage it names (checked in code)."""
         chunks = self.store.get_many(state.get("retrieved", []))
         if not chunks:
-            return {"retained": [], "sufficient": False,
+            return {"retained": [], "evidence": [], "missing_terms": [], "sufficient": False,
                     "sufficiency_reason": "retrieval returned no passages"}
+        missing = missing_terms(state["question"], [c.embedding_text() for c in chunks])
+        if missing:
+            return {"retained": [], "evidence": [], "missing_terms": missing, "sufficient": False,
+                    "sufficiency_reason": "no retrieved passage mentions " + ", ".join(missing)}
         raw = self.llm.complete(
             prompts.GRADE_SYSTEM,
             prompts.GRADE_PROMPT.format(question=state["question"],
                                         passages=prompts.format_passages(chunks)),
             max_tokens=self.tokens.grade, json_mode=True)
         verdict = parse_json(raw)
-        labels = verdict.get("relevant") or []
-        if not isinstance(labels, list):
-            labels = []
-        picked = set()
-        for lab in labels:
-            m = re.search(r"\d+", str(lab))
-            if m and 1 <= int(m.group()) <= len(chunks):
-                picked.add(int(m.group()) - 1)
-        retained = [chunks[i].chunk_id for i in sorted(picked)]
-        sufficient = bool(verdict.get("sufficient") is True and retained)
-        reason = str(verdict.get("reason") or ("grader output unparseable" if not verdict else ""))
-        return {"retained": retained, "sufficient": sufficient, "sufficiency_reason": reason[:300]}
+        items = verdict.get("evidence") if isinstance(verdict.get("evidence"), list) else []
+        evidence: list[dict] = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            m = re.search(r"\d+", str(item.get("passage", "")))
+            quote = str(item.get("quote") or "").strip()
+            candidates = ([chunks[int(m.group()) - 1]] if m and 1 <= int(m.group()) <= len(chunks) else []) + chunks
+            for c in candidates:  # accept the quote if it is found in the named passage (or any other)
+                if quote_in_text(quote, c.text):
+                    evidence.append({"chunk_id": c.chunk_id, "quote": quote[:400]})
+                    break
+        order = {c.chunk_id: i for i, c in enumerate(chunks)}
+        retained = sorted({e["chunk_id"] for e in evidence}, key=order.get)
+        sufficient = bool(evidence)
+        if sufficient:
+            reason = f"{len(evidence)} answering sentence(s) found in {len(retained)} passage(s)"
+        elif items:
+            reason = "the sentences the grader quoted were not found in the passages"
+        else:
+            reason = "no passage contains a sentence that answers the question"
+        return {"retained": retained, "evidence": evidence, "missing_terms": [],
+                "sufficient": sufficient, "sufficiency_reason": reason}
 
     def rewrite(self, state: RAGState) -> dict:
         raw = self.llm.complete(
@@ -99,6 +118,7 @@ class Workflow:
             prompts.GENERATE_SYSTEM,
             prompts.GENERATE_PROMPT.format(question=state["question"],
                                            passages=prompts.format_passages(chunks),
+                                           evidence=self._format_evidence(state.get("evidence", []), chunks),
                                            feedback=feedback),
             max_tokens=self.tokens.generate)
         attempts = state.get("generation_attempts", 0) + 1
@@ -121,27 +141,48 @@ class Workflow:
             prompts.VERIFY_PROMPT.format(question=state["question"], answer=state["answer"],
                                          passages=prompts.format_passages(cited)),
             max_tokens=self.tokens.verify, json_mode=True)
-        verdict = parse_json(raw)
-        supported = verdict.get("supported") is True
-        claims = verdict.get("unsupported_claims") or []
-        notes = "" if supported else ("; ".join(map(str, claims))[:400] or "checker found unsupported content")
-        return {"verified": supported, "verification_notes": notes}
+        claims = parse_json(raw).get("claims")
+        texts = [c.text for c in cited]
+        answer_text = _strip_citations(state["answer"])
+        checked, unsupported = 0, []
+        for cl in claims if isinstance(claims, list) else []:
+            if not isinstance(cl, dict):
+                continue
+            claim = _strip_citations(str(cl.get("claim") or ""))
+            if len(words(claim)) < 3:  # "...", a bare citation tag or a label is not a claim
+                continue
+            checked += 1
+            support = str(cl.get("support") or "")
+            ok = (support.lower() not in ("", "null", "none")
+                  and any(quote_in_text(support, t, 0.7) for t in texts))
+            # a claim copied (nearly) verbatim from a cited passage is supported by construction
+            ok = ok or any(quote_in_text(claim, t, 0.8) for t in texts)
+            if not ok:
+                unsupported.append(claim[:150])
+        if checked == 0:  # checker gave nothing usable: fall back to checking the answer itself
+            if any(quote_in_text(answer_text, t, 0.8) for t in texts):
+                return {"verified": True, "verification_notes": "answer text found in cited passage"}
+            return {"verified": False, "verification_notes": "checker returned no checkable claims"}
+        if unsupported:
+            return {"verified": False, "verification_notes": "no supporting sentence for: " + "; ".join(unsupported)}
+        return {"verified": True, "verification_notes": ""}
 
     def refuse(self, state: RAGState) -> dict:
         docs = ", ".join(d["doc"] for d in self.store.documents()) or "the indexed documentation"
         if state.get("generator_declined"):
             why = "the retained passages did not contain the answer"
         else:
-            why = state.get("sufficiency_reason") or "no passage answered the question"
+            why = (state.get("sufficiency_reason") or "no passage answered the question").rstrip(". ")
         answer = (f"The documentation I hold ({docs}) does not cover this. "
                   f"I searched for \"{state['query']}\""
                   + (f" after {state.get('retries', 0)} reformulation(s)" if state.get("retries") else "")
-                  + f", but {why}.")
+                  + f", but {why[:1].lower() + why[1:]}.")
         return {"answer": answer, "refused": True, "citations": [],
                 "termination": "refused_no_context"}
 
     def finalize(self, state: RAGState) -> dict:
-        return {"refused": False, "termination": "answered"}
+        answer = re.sub(r"^\s*\[[^\]]*#[^\]]*\]\s*", "", state["answer"])  # drop a citation placed before the text
+        return {"refused": False, "termination": "answered", "answer": answer}
 
     def finalize_unverified(self, state: RAGState) -> dict:
         notes = state.get("verification_notes") or "unsupported content"
@@ -172,6 +213,12 @@ class Workflow:
         return "finalize_unverified"
 
     # -------------------------------------------------------------- helpers
+    @staticmethod
+    def _format_evidence(evidence: list[dict], chunks: list[Chunk]) -> str:
+        label = {c.chunk_id: f"P{i}" for i, c in enumerate(chunks, 1)}
+        lines = [f"- [{label.get(e['chunk_id'], '?')}] {e['quote']}" for e in evidence]
+        return "\n".join(lines) or "- (none)"
+
     @staticmethod
     def _resolve_citations(text: str, chunks: list[Chunk]) -> tuple[str, list[dict]]:
         cited: list[Chunk] = []
@@ -216,9 +263,13 @@ class Workflow:
         return g.compile()
 
 
+def _strip_citations(text: str) -> str:
+    return re.sub(r"\[[^\]]*\]", " ", text).strip()
+
+
 def initial_state(question: str, cfg: AppConfig) -> RAGState:
     return RAGState(question=question, query=question, top_k=cfg.retrieval.top_k, retries=0,
-                    retrieved=[], retained=[], sufficient=None, sufficiency_reason="",
+                    retrieved=[], missing_terms=[], evidence=[], retained=[], sufficient=None, sufficiency_reason="",
                     answer="", citations=[], generator_declined=False, generation_attempts=0,
                     verified=None, verification_notes="", refused=False, termination="",
                     trace=[])

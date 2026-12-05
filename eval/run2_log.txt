@@ -1,0 +1,121 @@
+
+===== [22:10:52] 0. tidy =====
+
+===== [22:10:52] 1. python =====
+using Python 3.12.8 at /opt/homebrew/bin/python3.12
+
+===== [22:10:52] 2. virtualenv + packages (several minutes the first time) =====
+imports ok
+
+===== [22:10:57] 3. ollama =====
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling 5ee4f07cdb9b: 100% ▕██████████████████▏ 1.9 GB                         [K
+pulling 66b9ea09bd5b: 100% ▕██████████████████▏   68 B                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling b5c0e5cf74cf: 100% ▕██████████████████▏ 7.4 KB                         [K
+pulling 161ddde4c9cd: 100% ▕██████████████████▏  487 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+
+===== [22:10:59] 4. cache embedding model =====
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6567.83it/s]
+<string>:1: FutureWarning: The `get_sentence_embedding_dimension` method has been renamed to `get_embedding_dimension`.
+dim 384
+
+===== [22:11:05] 5. tests =====
+.................................                                        [100%]
+
+===== [22:11:10] 6. ingest =====
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+datetime    238 chunks  {'prose': 63, 'api_entry': 113, 'table_row': 57, 'table': 5}
+pathlib     115 chunks  {'prose': 14, 'api_entry': 69, 'table_row': 31, 'table': 1}
+os.path      36 chunks  {'prose': 2, 'api_entry': 34}
+itertools    66 chunks  {'prose': 16, 'table_row': 25, 'table': 4, 'api_entry': 21}
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8936.95it/s]
+Batches:   0%|          | 0/15 [00:00<?, ?it/s]Batches:   7%|▋         | 1/15 [00:01<00:21,  1.57s/it]Batches:  13%|█▎        | 2/15 [00:02<00:16,  1.28s/it]Batches:  20%|██        | 3/15 [00:03<00:13,  1.09s/it]Batches:  27%|██▋       | 4/15 [00:04<00:10,  1.05it/s]Batches:  33%|███▎      | 5/15 [00:04<00:07,  1.31it/s]Batches:  40%|████      | 6/15 [00:04<00:05,  1.67it/s]Batches:  47%|████▋     | 7/15 [00:05<00:03,  2.12it/s]Batches:  53%|█████▎    | 8/15 [00:05<00:02,  2.57it/s]Batches:  60%|██████    | 9/15 [00:05<00:01,  3.14it/s]Batches:  67%|██████▋   | 10/15 [00:05<00:01,  3.79it/s]Batches:  73%|███████▎  | 11/15 [00:05<00:00,  4.52it/s]Batches:  87%|████████▋ | 13/15 [00:05<00:00,  6.26it/s]Batches: 100%|██████████| 15/15 [00:06<00:00,  2.48it/s]
+Indexed 455 chunks (384-dim, BAAI/bge-small-en-v1.5) into /Users/biswajitjena/Documents/GB/Switch/Company-Switch/Interview Prep/Commtel - Kaggle Assessment/genai/vectorstore in 10.0s
+
+===== [22:11:21] 7. retrieval comparison =====
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 24856.80it/s]
+# Retrieval comparison (original question only, no rewrite)
+
+| mode | k | single_passage | table_lookup | multi_document | version_dependent | multi_document_all_gold |
+|---|---|---|---|---|---|---|
+| dense | 6 | 9/9 | 4/4 | 2/2 | 1/1 | 2/2 |
+| dense | 10 | 9/9 | 4/4 | 2/2 | 1/1 | 2/2 |
+| bm25 | 6 | 9/9 | 4/4 | 2/2 | 1/1 | 1/2 |
+| bm25 | 10 | 9/9 | 4/4 | 2/2 | 1/1 | 2/2 |
+| hybrid | 6 | 9/9 | 4/4 | 2/2 | 1/1 | 2/2 |
+| hybrid | 10 | 9/9 | 4/4 | 2/2 | 1/1 | 2/2 |
+
+===== [22:11:24] 8. full evaluation (20 questions, ~5-15 min) =====
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 22314.30it/s]
+[ 1/20] sp01  answered             retries=0 verified=True 20.3s
+[ 2/20] sp02  refused_unverified   retries=0 verified=False 17.9s
+[ 3/20] sp03  answered             retries=1 verified=True 25.5s
+[ 4/20] sp04  refused_unverified   retries=0 verified=False 27.3s
+[ 5/20] sp05  answered             retries=0 verified=True 18.3s
+[ 6/20] sp06  answered             retries=0 verified=True 17.7s
+[ 7/20] sp07  answered             retries=0 verified=True 20.6s
+[ 8/20] sp08  refused_unverified   retries=0 verified=False 28.2s
+[ 9/20] sp09  answered             retries=0 verified=True 20.9s
+[10/20] tl01  refused_unverified   retries=0 verified=False 20.0s
+[11/20] tl02  answered             retries=0 verified=True 13.0s
+[12/20] tl03  answered             retries=0 verified=True 36.3s
+[13/20] tl04  answered             retries=0 verified=True 15.7s
+[14/20] md01  answered             retries=0 verified=True 38.5s
+[15/20] md02  refused_unverified   retries=1 verified=False 56.8s
+[16/20] vd01  answered             retries=0 verified=True 16.1s
+[17/20] un01  refused_no_context   retries=1 verified=None 1.0s
+[18/20] un02  refused_unverified   retries=0 verified=False 31.5s
+[19/20] un03  refused_no_context   retries=1 verified=None 1.2s
+[20/20] un04  refused_no_context   retries=1 verified=None 0.7s
+
+## Retrieval (hit@6: at least one gold passage present)
+
+| Category | n | hit in `retrieved` | hit in `retained` | all gold passages retrieved |
+|---|---|---|---|---|
+| single_passage | 9 | 9/9 (100%) | 9/9 (100%) | 9/9 (100%) |
+| table_lookup | 4 | 4/4 (100%) | 4/4 (100%) | 4/4 (100%) |
+| multi_document | 2 | 2/2 (100%) | 1/2 (50%) | 2/2 (100%) |
+| version_dependent | 1 | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) |
+
+## Refusal behaviour
+
+- Unanswerable questions refused: 4/4 (100%)
+- Answerable questions wrongly refused: 5/16 (31%)
+- Answers that passed verification: 11
+
+## Latency
+
+- Median: 20.2 s
+- p95: 38.5 s
+
+## Terminations
+
+- answered: 11
+- refused_no_context: 3
+- refused_unverified: 6
+
+Wrote /Users/biswajitjena/Documents/GB/Switch/Company-Switch/Interview Prep/Commtel - Kaggle Assessment/genai/results.jsonl, eval/metrics.md, eval/traces.jsonl, eval/groundedness_manual.csv
+
+===== [22:18:37] 9. graph diagram =====
+wrote /Users/biswajitjena/Documents/GB/Switch/Company-Switch/Interview Prep/Commtel - Kaggle Assessment/genai/docs/graph.mmd
+wrote /Users/biswajitjena/Documents/GB/Switch/Company-Switch/Interview Prep/Commtel - Kaggle Assessment/genai/docs/graph.png
+
+===== [22:18:40] 10. API smoke test =====
+startup until /documents answered: 5s
+{"documents":[{"name":"datetime","chunk_count":238,"ingested_at":"2026-12-04T16:41:20+00:00","version":"3.12.16","source_url":"https://docs.python.org/3.12/library/datetime.html"},{"name":"pathlib","chunk_count":115,"ingested_at":"2026-12-04T16:41:20+00:00","version":"3.12.16","source_url":"https://docs.python.org/3.12/library/pathlib.html"},{"name":"os.path","chunk_count":36,"ingested_at":"2026-12-04T16:41:20+00:00","version":"3.12.16","source_url":"https://docs.python.org/3.12/library/os.path.html"},{"name":"itertools","chunk_count":66,"ingested_at":"2026-12-04T16:41:20+00:00","version":"3.12.16","source_url":"https://docs.python.org/3.12/library/itertools.html"}],"embedding_model":"BAAI/bge-small-en-v1.5"}
+{"answer":"[datetime#datetime.datetime.utcnow] Deprecated since version 3.12: Use datetime.now() with UTC instead.","refused":false,"citations":[{"doc":"datetime","location":"datetime Objects (#datetime.datetime.utcnow)","chunk_id":"datetime::datetime.datetime.utcnow::0"}],"retrieved":["datetime::datetime.datetime.utcnow::0","datetime::datetime.datetime.utcfromtimestamp::0","datetime::time-objects::3","datetime::datetime.datetime.now::0","datetime::tzinfo-objects::10","datetime::datetime.datetime.utcoffset::0"],"retained":["datetime::datetime.datetime.utcnow::0"],"verified":true,"retries":0,"termination":"answered","latency_s":6.603,"request_id":"384d589b-6dd9-4699-9196-251245d60abe"}
+HTTP 200
+{"detail":"Content-Type must be application/json","request_id":"28a9aa51-3e6d-45c8-a9d8-1fe9314b163b"}
+HTTP 415
+{"detail":"Invalid request","errors":[{"field":"question","message":"Value error, question must be at least 3 characters"}],"request_id":"b82dc626-32cb-4753-9174-af06b18a82dd"}
+HTTP 422
+
+===== [22:18:52] ALL DONE =====
+Press Enter to close

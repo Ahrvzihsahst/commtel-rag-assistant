@@ -16,6 +16,13 @@ from rag.store import VectorStore
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _first_passage_sentence(prompt: str) -> str:
+    """The first line of passage P1's text, as a stand-in for a sentence the model would copy."""
+    import re
+    m = re.search(r"\[P1\] \(.*?\)\n(.+)", prompt)
+    return m.group(1).strip() if m else ""
+
+
 class FakeLLM:
     """Answers each prompt type from a script. Attributes choose the behaviour per test."""
 
@@ -40,8 +47,12 @@ class FakeLLM:
             if self.grade_mode == "garbage":
                 return "I think maybe"
             if self.grade_mode == "insufficient":
-                return json.dumps({"relevant": [], "sufficient": False, "reason": "topic not found"})
-            return json.dumps({"relevant": ["P1", "P2"], "sufficient": True, "reason": "P1 answers"})
+                return json.dumps({"evidence": [], "answerable": False})
+            if self.grade_mode == "fabricated":
+                return json.dumps({"evidence": [{"passage": "P1", "quote": "this sentence is invented by the model and appears nowhere"}],
+                                   "answerable": True})
+            return json.dumps({"evidence": [{"passage": "P1", "quote": _first_passage_sentence(prompt)}],
+                               "answerable": True})
         if system == prompts.REWRITE_SYSTEM:
             self.calls.append("rewrite")
             return "os.path getmtime modification time"
@@ -56,8 +67,8 @@ class FakeLLM:
             return "It returns seconds since the epoch as a float [P1]."
         if system == prompts.VERIFY_SYSTEM:
             self.calls.append("verify")
-            return json.dumps({"supported": self.verify_ok,
-                               "unsupported_claims": [] if self.verify_ok else ["float claim"]})
+            support = _first_passage_sentence(prompt) if self.verify_ok else None
+            return json.dumps({"claims": [{"claim": "returns seconds since the epoch", "support": support}]})
         raise AssertionError("unexpected prompt")
 
 

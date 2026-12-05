@@ -16,8 +16,8 @@ def format_passages(chunks: list[Chunk], max_chars: int = 1400) -> str:
 
 
 GRADE_SYSTEM = (
-    "You check whether documentation passages contain the answer to a developer's question. "
-    "Judge only from the passages, never from your own knowledge. Reply with JSON only."
+    "You find the sentences in documentation passages that answer a developer's question. "
+    "Copy sentences exactly as written. Never use your own knowledge. Reply with JSON only."
 )
 
 GRADE_PROMPT = """Question: {question}
@@ -25,13 +25,14 @@ GRADE_PROMPT = """Question: {question}
 Passages:
 {passages}
 
-Return JSON with exactly these keys:
-{{"relevant": ["P1", ...], "sufficient": true or false, "reason": "one short sentence"}}
+Copy every sentence (or table row) from the passages that directly answers the question.
+Return JSON:
+{{"evidence": [{{"passage": "P1", "quote": "exact sentence copied from P1"}}], "answerable": true or false}}
 
 Rules:
-- "relevant": labels of passages that contain information needed to answer the question.
-- "sufficient": true only if the relevant passages together state the specific answer. A passage that only mentions the same function or topic without answering is not enough.
-- If the question asks about a module, function or option that none of the passages describe, "sufficient" is false.
+- Copy the text exactly; do not paraphrase.
+- Only include sentences that answer the question, not sentences that merely mention the same topic.
+- If no passage answers the question, return {{"evidence": [], "answerable": false}}.
 """
 
 REWRITE_SYSTEM = "You turn developer questions into short keyword search queries for Python documentation."
@@ -52,8 +53,11 @@ GENERATE_PROMPT = """Question: {question}
 
 Passages:
 {passages}
+
+Sentences the grader found that answer the question:
+{evidence}
 {feedback}
-Answer in 1 to 4 short sentences, citing passages as [P1], [P2], ... after each sentence."""
+Answer in 1 to 3 short sentences using only these passages. Do not add negations, advice or conclusions the passages do not state. End each sentence with its passage label, like [P1]."""
 
 REGENERATE_FEEDBACK = """
 Your previous answer was rejected by the checker: {notes}
@@ -61,8 +65,8 @@ Write a new answer that states only what the passages say.
 """
 
 VERIFY_SYSTEM = (
-    "You are a strict fact checker. You check an answer against the passages it cites and nothing else. "
-    "Reply with JSON only."
+    "You are a strict fact checker. For each claim in an answer you copy the sentence from the cited "
+    "passages that supports it. Never use your own knowledge. Reply with JSON only."
 )
 
 VERIFY_PROMPT = """Question: {question}
@@ -73,5 +77,5 @@ Answer to check:
 Cited passages:
 {passages}
 
-Is every factual claim in the answer directly supported by the cited passages?
-Return JSON: {{"supported": true or false, "unsupported_claims": ["..."]}}"""
+Split the answer into its factual claims. For each claim, copy the exact passage sentence that states it, or null if no passage states it (also null if the passage says something different or the opposite).
+Return JSON: {{"claims": [{{"claim": "...", "support": "exact sentence or null"}}]}}"""

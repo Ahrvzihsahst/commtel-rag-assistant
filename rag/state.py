@@ -19,8 +19,10 @@ class RAGState(TypedDict, total=False):
     retries: int                  # corrective retrieval loops taken so far (bounded)
     retrieved: list[str]          # chunk ids from the latest retrieval, rank order
     # sufficiency decision (explicit, routed on)
-    retained: list[str]           # ids the grader judged relevant
-    sufficient: bool | None       # grader's decision: can the retained context answer?
+    missing_terms: list[str]      # API names in the question that no retrieved passage mentions
+    evidence: list[dict]          # [{chunk_id, quote}] quotes the grader copied AND code found in the passage
+    retained: list[str]           # ids of passages with verified evidence
+    sufficient: bool | None       # no missing API names and at least one verified evidence quote
     sufficiency_reason: str       # grader's one-line reason, reused by the rewrite step
     # generation and verification loop
     answer: str

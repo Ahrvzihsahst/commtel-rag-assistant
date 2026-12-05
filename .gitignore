@@ -6,3 +6,6 @@ vectorstore/
 .env
 .DS_Store
 .pytest_cache/
+run_log.txt
+api_log.txt
+*.zip

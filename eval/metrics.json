@@ -1,0 +1,51 @@
+{
+  "per_category": {
+    "single_passage": {
+      "n": 9,
+      "hit_retrieved": 9,
+      "hit_retained": 9,
+      "all_gold_retrieved": 9,
+      "refused": 0
+    },
+    "table_lookup": {
+      "n": 4,
+      "hit_retrieved": 4,
+      "hit_retained": 4,
+      "all_gold_retrieved": 4,
+      "refused": 0
+    },
+    "multi_document": {
+      "n": 2,
+      "hit_retrieved": 2,
+      "hit_retained": 1,
+      "all_gold_retrieved": 2,
+      "refused": 1
+    },
+    "version_dependent": {
+      "n": 1,
+      "hit_retrieved": 1,
+      "hit_retained": 1,
+      "all_gold_retrieved": 1,
+      "refused": 0
+    },
+    "unanswerable": {
+      "n": 4,
+      "hit_retrieved": 0,
+      "hit_retained": 0,
+      "all_gold_retrieved": 0,
+      "refused": 4
+    }
+  },
+  "unanswerable_refused": 4,
+  "unanswerable_total": 4,
+  "answerable_wrongly_refused": 1,
+  "answerable_total": 16,
+  "verified_true": 15,
+  "latency_median_s": 16.320999999999998,
+  "latency_p95_s": 34.511,
+  "terminations": {
+    "answered": 15,
+    "refused_unverified": 2,
+    "refused_no_context": 3
+  }
+}

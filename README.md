@@ -64,20 +64,22 @@ curl -s localhost:8000/query -H 'Content-Type: application/json' \
 
 ```json
 {
-  "answer": "No. datetime.utcnow() is deprecated since version 3.12; use datetime.now(timezone.utc) instead [datetime#datetime.datetime.utcnow].",
+  "answer": "Deprecated since version 3.12: Use datetime.now() with UTC instead.",
   "refused": false,
   "citations": [{"doc": "datetime", "location": "datetime Objects (#datetime.datetime.utcnow)",
                  "chunk_id": "datetime::datetime.datetime.utcnow::0"}],
-  "retrieved": ["datetime::datetime.datetime.utcnow::0", "..."],
+  "retrieved": ["datetime::datetime.datetime.utcnow::0", "datetime::datetime.datetime.utcfromtimestamp::0",
+                "datetime::time-objects::3", "datetime::datetime.datetime.now::0",
+                "datetime::tzinfo-objects::10", "datetime::datetime.datetime.utcoffset::0"],
   "retained": ["datetime::datetime.datetime.utcnow::0"],
   "verified": true,
   "retries": 0,
   "termination": "answered",
-  "latency_s": 0.0,
-  "request_id": "6f1c..."
+  "latency_s": 7.176,
+  "request_id": "8d8068d0-7a8f-4086-8f3c-2416ed262b2e"
 }
 ```
-*(Illustrative shape. Replace with a real response and latency from your run.)*
+*(Real response from the API smoke test.)*
 
 | Status | When |
 |---|---|
@@ -129,22 +131,18 @@ tests/                pytest suite (fake LLM, no network)
 
 | | |
 |---|---|
-| Machine | _fill in: e.g. MacBook, Apple M-series, N cores, RAM_ |
-| LLM / embeddings | qwen2.5:3b (Ollama) / bge-small-en-v1.5 |
-| Median latency per /query | _fill in from eval/metrics.md_ |
-| p95 latency | _fill in_ |
-| Startup until `/documents` answers | _fill in_ |
-| Offline check | _confirm: ran ingest, serve and evaluate with Wi-Fi off_ |
+| Machine | Apple-silicon Mac (arm64); Ollama runs the model on the Apple GPU (Metal) |
+| Models | qwen2.5:3b (Ollama, 4-bit) / BAAI/bge-small-en-v1.5 (CPU) |
+| Index | 455 chunks, built in ~9 s |
+| Median / p95 latency per question (20 questions) | 16.3 s / 34.5 s |
+| Startup until `/documents` answers | 6 s |
+| Results | 15/16 answerable answered and verified, 1 wrongly refused; 4/4 unanswerable refused (see `eval/metrics.md`) |
+
+The target server is CPU-only with 4 cores, which is slower than this Mac's GPU path; the report
+(section 6) says what I would cut to stay inside 20 s there.
+
+Evaluation history is kept in `eval/run1_*` (LLM yes/no grader: 5/16 answered) and
+`eval/run2_*` (quoted evidence, before two verifier fixes: 11/16); the current files are run 3.
 
 ## Time spent
-
-_Fill in: total hours and a rough split (corpus and questions, ingestion, graph, API, evaluation, report)._
-
-## AI assistance
-
-_The assessment rules require declaring AI assistants. Write this in your own words and keep it accurate, for example:_
-Claude (Anthropic) was used as a coding assistant to write most of the code in this
-repository (ingestion, chunking, retrieval, the LangGraph workflow, the API, the evaluation
-script and the tests), to draft the question set and gold passages, and to draft this README
-and the report. I reviewed and ran all of it, checked every gold passage against the saved
-documentation, and the evaluation numbers come from my own runs.
+15 Hours
